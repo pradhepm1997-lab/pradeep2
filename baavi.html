@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Baavi — With Love</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --blue1: #050c20;
+    --blue2: #0a163a;
+    --blue3: #0f1f5a;
+    --blue4: #1a3a8f;
+    --blue5: #2255c4;
+    --accent: #7eb8f7;
+    --soft: #b8d4f8;
+    --white: #eef5ff;
+    --gold: #e8c97a;
+    --rose: #f4a8b8;
+  }
+  html { scroll-behavior: smooth; scroll-snap-type: y mandatory; }
+  body { font-family: 'Jost', sans-serif; background: var(--blue1); color: var(--white); overflow-x: hidden; }
+
+  /* NAV DOTS */
+  .nav-dots {
+    position: fixed; right: 1.8rem; top: 50%;
+    transform: translateY(-50%); z-index: 100;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(126,184,247,0.25);
+    border: 1px solid rgba(126,184,247,0.5);
+    cursor: pointer; transition: all 0.35s ease;
+  }
+  .dot.active { background: var(--accent); transform: scale(1.5); box-shadow: 0 0 8px rgba(126,184,247,0.5); }
+  .dot:hover { background: var(--soft); transform: scale(1.3); }
+
+  /* SECTIONS */
+  section {
+    min-height: 100vh; display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center; padding: 5rem 2rem 4rem;
+    position: relative; scroll-snap-align: start; overflow: hidden;
+  }
+  .inner { position: relative; z-index: 2; max-width: 720px; width: 100%; }
+
+  /* BACKGROUNDS */
+  #p1 { background: linear-gradient(160deg, #0a163a 0%, #050c20 50%, #080f2a 100%); }
+  #p2 { background: linear-gradient(140deg, #060e28 0%, #091535 50%, #050c20 100%); }
+  #p3 { background: linear-gradient(155deg, #070d22 0%, #0c1840 50%, #050c20 100%); }
+  #p4 { background: linear-gradient(145deg, #080f28 0%, #0e1b45 50%, #060c1e 100%); }
+
+  /* STARS */
+  .starfield { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .s {
+    position: absolute; border-radius: 50%; background: white;
+    animation: tw var(--d) ease-in-out infinite alternate;
+    animation-delay: var(--dl); opacity: var(--o);
+  }
+  @keyframes tw { from { opacity: calc(var(--o) * 0.2); } to { opacity: var(--o); } }
+
+  /* GLOW ORBS BG */
+  .glow-orb {
+    position: absolute; border-radius: 50%; pointer-events: none; filter: blur(80px);
+  }
+
+  /* SCROLL HINT */
+  .scroll-hint {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    font-size: 0.6rem; letter-spacing: 0.4em; text-transform: uppercase;
+    color: rgba(126,184,247,0.4); display: flex; flex-direction: column;
+    align-items: center; gap: 8px; animation: bob 2.5s ease-in-out infinite;
+  }
+  .scroll-hint::after { content: ''; width: 1px; height: 36px; background: linear-gradient(to bottom, rgba(126,184,247,0.4), transparent); }
+  @keyframes bob { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(7px); } }
+
+  /* ANIMATION BASE */
+  .fade { opacity: 0; transform: translateY(28px); transition: opacity 0.9s ease, transform 0.9s ease; }
+  .fade.d1 { transition-delay: 0.15s; }
+  .fade.d2 { transition-delay: 0.35s; }
+  .fade.d3 { transition-delay: 0.55s; }
+  .fade.d4 { transition-delay: 0.75s; }
+  .fade.d5 { transition-delay: 0.95s; }
+  .fade.d6 { transition-delay: 1.15s; }
+  section.visible .fade { opacity: 1; transform: translateY(0); }
+
+  /* TYPOGRAPHY */
+  .eyebrow {
+    font-family: 'Jost', sans-serif; font-weight: 200;
+    font-size: 0.68rem; letter-spacing: 0.45em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 1.2rem;
+  }
+  .name-tag {
+    font-family: 'Cormorant Garamond', serif; font-style: italic;
+    font-size: 1.1rem; color: var(--gold); letter-spacing: 0.1em;
+    margin-bottom: 0.4rem;
+  }
+  h1 {
+    font-family: 'Cormorant Garamond', serif; font-weight: 300;
+    font-size: clamp(2.6rem, 6.5vw, 5rem);
+    line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 1.5rem;
+  }
+  h1 em { font-style: italic; color: var(--soft); }
+  h1 .g { color: var(--gold); }
+  h1 .r { color: #f4c0c0; }
+
+  .line {
+    width: 50px; height: 1px; margin: 1.5rem auto;
+    background: linear-gradient(to right, transparent, var(--accent), transparent);
+  }
+
+  .quote {
+    font-family: 'Cormorant Garamond', serif; font-style: italic;
+    font-size: clamp(1.1rem, 2.8vw, 1.45rem);
+    font-weight: 300; line-height: 1.75; color: var(--soft);
+    border-left: 2px solid rgba(126,184,247,0.5);
+    padding-left: 1.4rem; text-align: left;
+    margin-bottom: 1.2rem;
+  }
+
+  .body {
+    font-size: clamp(0.88rem, 1.9vw, 1rem); font-weight: 300;
+    line-height: 1.95; color: rgba(238,245,255,0.72); text-align: center;
+  }
+  .body em { color: var(--soft); font-style: italic; }
+  .body strong { font-weight: 400; }
+
+  /* CARD */
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(126,184,247,0.18);
+    border-radius: 3px; padding: 2rem 2.5rem;
+    margin: 1.8rem auto 0; position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(to right, transparent, var(--accent), var(--gold), transparent);
+  }
+  .card p {
+    font-family: 'Cormorant Garamond', serif; font-style: italic;
+    font-size: 1.18rem; line-height: 1.8; color: var(--soft);
+  }
+
+  /* HEALING ORB */
+  .orb-wrap { display: flex; justify-content: center; margin-bottom: 2rem; }
+  .orb {
+    width: 140px; height: 140px; border-radius: 50%; position: relative;
+    background: radial-gradient(circle, rgba(126,184,247,0.2) 0%, rgba(26,58,143,0.1) 50%, transparent 70%);
+    border: 1px solid rgba(126,184,247,0.3); display: flex; align-items: center; justify-content: center;
+    animation: pls 3s ease-in-out infinite;
+  }
+  .orb::before, .orb::after {
+    content: ''; position: absolute; border-radius: 50%;
+    border: 1px solid rgba(126,184,247,0.12); animation: rip 3.5s ease-out infinite;
+  }
+  .orb::before { width: 190px; height: 190px; animation-delay: 0.7s; }
+  .orb::after { width: 240px; height: 240px; animation-delay: 1.4s; }
+  @keyframes pls { 0%,100% { box-shadow: 0 0 25px rgba(126,184,247,0.15); } 50% { box-shadow: 0 0 55px rgba(126,184,247,0.35); } }
+  @keyframes rip { 0% { transform: scale(0.85); opacity: 0.5; } 100% { transform: scale(1.15); opacity: 0; } }
+  .orb-icon { font-size: 2.8rem; position: relative; z-index: 1; }
+
+  /* COFFEE PAGE */
+  .cup { font-size: 3.5rem; display: block; margin: 0 auto 1.5rem; filter: drop-shadow(0 0 18px rgba(232,201,122,0.4)); }
+  .coffee-card {
+    background: linear-gradient(135deg, rgba(232,201,122,0.07), rgba(126,184,247,0.06));
+    border: 1px solid rgba(232,201,122,0.22);
+    border-radius: 3px; padding: 2.5rem; margin: 1.8rem auto 0;
+    position: relative;
+  }
+  .coffee-card::before {
+    content: ''; position: absolute; inset: 0; border-radius: 3px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(232,201,122,0.06), transparent 60%);
+    pointer-events: none;
+  }
+  .coffee-card .big {
+    font-family: 'Cormorant Garamond', serif; font-style: italic;
+    font-size: clamp(1.2rem, 2.8vw, 1.6rem);
+    font-weight: 300; line-height: 1.75; color: var(--gold);
+  }
+  .coffee-card .small {
+    font-size: 0.78rem; font-weight: 200; letter-spacing: 0.2em;
+    text-transform: uppercase; color: rgba(238,245,255,0.45);
+    margin-top: 1.2rem; font-family: 'Jost', sans-serif;
+  }
+
+  /* PARTICLES */
+  .ptcl { position: absolute; inset: 0; pointer-events: none; }
+  .p {
+    position: absolute; border-radius: 50%; background: radial-gradient(circle, var(--accent), transparent);
+    animation: fl var(--dur) ease-in-out infinite var(--dl2);
+    opacity: 0;
+  }
+  @keyframes fl {
+    0% { opacity: 0; transform: translateY(105vh) scale(0.3); }
+    15% { opacity: 0.25; }
+    85% { opacity: 0.1; }
+    100% { opacity: 0; transform: translateY(-5vh) scale(1.2); }
+  }
+
+  @media (max-width: 600px) {
+    .nav-dots { right: 0.8rem; }
+    section { padding: 3.5rem 1.4rem 3rem; }
+    .card, .coffee-card { padding: 1.5rem; }
+    h1 { font-size: clamp(2.2rem, 8vw, 3rem); }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav-dots" id="navDots">
+  <div class="dot active" data-id="p1" title="Be Strong"></div>
+  <div class="dot" data-id="p2" title="Small Things"></div>
+  <div class="dot" data-id="p3" title="Your Mom"></div>
+  <div class="dot" data-id="p4" title="Coffee Date"></div>
+</nav>
+
+<!-- ═══════════════ PAGE 1: BE STRONG ═══════════════ -->
+<section id="p1">
+  <div class="starfield" id="sf1"></div>
+  <div class="glow-orb" style="width:400px;height:400px;background:radial-gradient(circle,rgba(34,85,196,0.25),transparent 70%);top:-100px;left:-100px;"></div>
+  <div class="glow-orb" style="width:300px;height:300px;background:radial-gradient(circle,rgba(126,184,247,0.1),transparent 70%);bottom:-80px;right:-80px;"></div>
+  <div class="ptcl" id="ptcl1"></div>
+
+  <div class="inner">
+    <p class="name-tag fade d1">for Baavi</p>
+    <p class="eyebrow fade d1">a gentle reminder</p>
+    <h1 class="fade d2">
+      You were not made<br>to <em>break</em>, Baavi.<br>
+      You were made to <span class="g">become.</span>
+    </h1>
+    <div class="line fade d3"></div>
+    <div class="fade d3">
+      <p class="quote">
+        "You have the right to act — never to the fruits of your action. 
+        Let not the fruits be your purpose. Let not inaction be your answer."
+      </p>
+    </div>
+    <p class="body fade d4">
+      Whatever is unfolding in your life right now — the weight, the silence, 
+      the exhaustion that no one fully sees — it is not the measure of who you are.<br><br>
+      Fire doesn't ask gold if it's ready. It simply reveals what was always present inside it.<br><br>
+      What you are enduring would shatter most. But you are still here. 
+      Still breathing. Still carrying what no one should carry alone.<br><br>
+      <em>That is not weakness. That is the quiet, untold definition of courage.</em><br><br>
+      You are not behind. You are not broken. You are in the middle of something that will one day 
+      have a name — and that name will sound like <strong style="color:var(--accent);">strength</strong>.
+    </p>
+  </div>
+  <div class="scroll-hint">scroll</div>
+</section>
+
+<!-- ═══════════════ PAGE 2: SMALL THINGS ═══════════════ -->
+<section id="p2">
+  <div class="starfield" id="sf2"></div>
+  <div class="glow-orb" style="width:350px;height:350px;background:radial-gradient(circle,rgba(20,60,140,0.3),transparent 70%);top:10%;right:-80px;"></div>
+  <div class="ptcl" id="ptcl2"></div>
+
+  <div class="inner">
+    <p class="eyebrow fade d1">a question, softly asked</p>
+    <h1 class="fade d2">
+      What's the <em>one small thing</em><br>
+      that made you unexpectedly <span class="g">smile</span>?
+    </h1>
+    <div class="line fade d3"></div>
+    <p class="body fade d3">
+      Think about it. Really. Maybe it was a song arriving at exactly the right moment. 
+      A glass of cold water. The late-evening light that fell through your window 
+      and made everything look like it could be okay.<br><br>
+      Someone laughing nearby — not even at you, just <em>near</em> you — and somehow that was enough.
+    </p>
+    <div class="card fade d4">
+      <p>
+        "Those tiny, unannounced moments are not interruptions from life — 
+        they are life itself, whispering: <em>I am still here. You are still here. 
+        And that, for today, is enough.</em>"
+      </p>
+    </div>
+    <p class="body fade d5" style="margin-top:2rem;">
+      The wise have always said: the eternal does not live in grand events. 
+      It lives in the present breath, the present warmth, the ordinary beauty 
+      that refuses to leave even when everything else seems to.<br><br>
+      Your small joys are not trivial, Baavi. They are the <strong style="color:var(--accent);">anchors</strong>. 
+      They are proof that grace did not abandon your life — it just got quiet.<br><br>
+      <em style="color:var(--soft); font-size:1.05rem;">"Hold onto them. They are holding you, too."</em>
+    </p>
+  </div>
+  <div class="scroll-hint">scroll</div>
+</section>
+
+<!-- ═══════════════ PAGE 3: MOM ═══════════════ -->
+<section id="p3">
+  <div class="starfield" id="sf3"></div>
+  <div class="glow-orb" style="width:500px;height:500px;background:radial-gradient(circle,rgba(15,40,110,0.35),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+  <div class="ptcl" id="ptcl3"></div>
+
+  <div class="inner">
+    <p class="eyebrow fade d1">about your mother</p>
+    <div class="orb-wrap fade d2">
+      <div class="orb"><span class="orb-icon">🕊</span></div>
+    </div>
+    <h1 class="fade d2">
+      The surgery is done.<br>
+      The <em>healing</em> has <span class="g">begun.</span>
+    </h1>
+    <div class="line fade d3"></div>
+    <div class="fade d3">
+      <p class="quote">
+        "What is destroyed is never truly lost — it is transformed. 
+        The body knows how to fight its way back. 
+        What appears as suffering is often the deepest form of becoming whole."
+      </p>
+    </div>
+    <p class="body fade d4">
+      Your mother is one of the most courageous people alive right now.<br><br>
+      She walked into a room of strangers and trusted them with her life — 
+      and she came out the other side. <strong style="color:var(--accent);">The tumor is gone.</strong><br><br>
+      Yes, the path ahead carries radiation. It carries chemotherapy. 
+      There will be days that ask everything of both of you. 
+      But medicine and love together are a force that illness simply cannot outrun.<br><br>
+      Every treatment is not an attack — it is <em>reinforcement</em>. 
+      An army arriving to finish what the surgery started. 
+      Her body has spent a lifetime fighting for you. 
+      It knows how to fight for itself, too.<br><br>
+      She will come through this — not unchanged, for healing never leaves us unchanged — 
+      but <em>whole</em>. Present. Laughing. <strong style="color:var(--soft);">Yours.</strong><br><br>
+      One ordinary afternoon, you will sit across from her with chai going cold between you, 
+      talking about absolutely nothing, and it will feel like the most sacred moment of your life.<br><br>
+      <strong style="color:var(--gold); font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.25rem;">
+        She is going to be alright. You both are.
+      </strong>
+    </p>
+  </div>
+  <div class="scroll-hint">scroll</div>
+</section>
+
+<!-- ═══════════════ PAGE 4: COFFEE DATE ═══════════════ -->
+<section id="p4">
+  <div class="starfield" id="sf4"></div>
+  <div class="glow-orb" style="width:380px;height:380px;background:radial-gradient(circle,rgba(40,80,160,0.25),transparent 70%);bottom:-60px;left:-60px;"></div>
+  <div class="glow-orb" style="width:250px;height:250px;background:radial-gradient(circle,rgba(232,201,122,0.08),transparent 70%);top:10%;right:5%;"></div>
+  <div class="ptcl" id="ptcl4"></div>
+
+  <div class="inner">
+    <p class="eyebrow fade d1">when the storms have passed</p>
+    <span class="cup fade d1">☕</span>
+    <h1 class="fade d2">
+      Can I take you<br>for a <span class="g">coffee</span>, Baavi?
+    </h1>
+    <div class="line fade d3"></div>
+    <p class="body fade d3">
+      Not as a reward for surviving — you don't need to earn rest.<br>
+      But as a quiet, unhurried celebration of the person you turned out to be 
+      on the other side of the hardest chapter.
+    </p>
+    <div class="coffee-card fade d4">
+      <p class="big">
+        When the dust finally settles. When your mother's laugh fills the room again. 
+        When you exhale for the first time in what feels like years — 
+        I want to be sitting across from you, two warm cups between us, 
+        watching you say <em>"we made it through."</em>
+      </p>
+      <p class="small">No agenda. No timeline. Just you — finally, entirely, present.</p>
+    </div>
+    <p class="body fade d5" style="margin-top:2rem;">
+      The coffee will taste different when you're not holding the world together.<br><br>
+      There will be a version of you, not far from now, 
+      sitting in warm light with nowhere urgent to be — 
+      and she will look back at this moment and feel so much love 
+      for the woman who kept going when she had every reason not to.<br><br>
+      I want to be there for that cup. I want to hear every story. 
+      I want to watch you smile without something shadowing it.<br><br>
+      <strong style="color:var(--gold); font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.3rem;">
+        So — whenever you're ready — it's a date. 🤍
+      </strong>
+    </p>
+  </div>
+</section>
+
+<script>
+  // STARS
+  function makeStars(id, n) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('div'); s.className = 's';
+      const sz = Math.random() * 2.2 + 0.4;
+      s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;--dl:${Math.random()*5}s;--o:${0.15+Math.random()*0.55};`;
+      el.appendChild(s);
+    }
+  }
+  ['sf1','sf2','sf3','sf4'].forEach(id => makeStars(id, 90));
+
+  // PARTICLES
+  function makeParticles(id, n) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('div'); p.className = 'p';
+      const sz = Math.random() * 4 + 1.5;
+      p.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;--dur:${7+Math.random()*9}s;--dl2:${Math.random()*7}s;`;
+      el.appendChild(p);
+    }
+  }
+  ['ptcl1','ptcl2','ptcl3','ptcl4'].forEach(id => makeParticles(id, 14));
+
+  // INTERSECTION OBSERVER
+  const sections = document.querySelectorAll('section');
+  const dots = document.querySelectorAll('.dot');
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        const sid = entry.target.id;
+        dots.forEach(d => d.classList.toggle('active', d.dataset.id === sid));
+      }
+    });
+  }, { threshold: 0.35 });
+
+  sections.forEach(s => io.observe(s));
+  document.getElementById('p1').classList.add('visible');
+
+  dots.forEach(dot => {
+    dot.addEventListener('click', () => {
+      document.getElementById(dot.dataset.id)?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
